@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zy-translate · 按需双语网页翻译油猴脚本</title>
+<meta name="description" content="zy-translate：按需双语网页/选中文字翻译油猴脚本，微软/Google/MyMemory 免费入口 + AI 大模型，五档翻译风格、网址屏蔽、懒加载与本机缓存。">
+<style>
+  :root{
+    --ink:#122033; --muted:#66758a; --soft:#939eaf; --line:rgba(18,32,51,.10);
+    --paper:#fffaf2; --card:#fffdf9; --accent:#ff6b4a; --accent-deep:#e84d2c;
+    --teal:#0d9488; --amber:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 Inter,"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,250,242,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:14px;height:62px}
+  .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(140deg,#ff8562,#ff5b3d 58%,#e94324);box-shadow:0 6px 14px rgba(226,71,38,.24)}
+  .brand{font-weight:800;letter-spacing:.01em}
+  .brand small{display:block;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--soft);line-height:1.1}
+  .nav-links{margin-left:auto;display:flex;gap:20px;align-items:center;font-size:13px;font-weight:600;color:#526174}
+  .nav-links a:hover{color:var(--accent-deep)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .15s}
+  .btn-primary{color:#fff;background:linear-gradient(135deg,#ff7c59,#f65c3b 52%,#e8492b);box-shadow:0 8px 19px rgba(229,75,43,.25),inset 0 1px 0 rgba(255,255,255,.28)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 11px 23px rgba(229,75,43,.32)}
+  .btn-ghost{color:#43546a;background:rgba(255,255,255,.72);border:1px solid rgba(18,32,51,.14)}
+  .btn-ghost:hover{background:#fff;border-color:rgba(18,32,51,.24)}
+  .hero{padding:66px 0 36px;background:radial-gradient(80% 70% at 100% 0%,rgba(255,178,86,.22),transparent 62%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#0b7169;background:rgba(13,148,136,.10);border:1px solid rgba(13,148,136,.16)}
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+  h1{margin:18px 0 14px;font-size:clamp(32px,5vw,54px);line-height:1.15;letter-spacing:-.025em;font-weight:820}
+  h1 em{font-style:normal;color:var(--accent-deep)}
+  .lead{max-width:720px;font-size:17px;line-height:1.8;color:#4e5f74;margin:0 0 26px}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .chip{padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:11.5px;font-weight:650;color:#5c6d82}
+  .shot{margin:34px 0 0;border-radius:22px;padding:10px;background:linear-gradient(180deg,#ffffff,#fff6e9);border:1px solid rgba(255,255,255,.9);box-shadow:0 28px 70px rgba(30,41,59,.16),0 4px 14px rgba(30,41,59,.06)}
+  .shot img{display:block;width:100%;height:auto;border-radius:14px}
+  .shot figcaption{padding:12px 10px 4px;text-align:center;font-size:12px;color:var(--soft)}
+  section{padding:64px 0}
+  .sec-head{max-width:680px;margin-bottom:30px}
+  .sec-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep)}
+  h2{margin:8px 0 10px;font-size:clamp(24px,3.2vw,34px);line-height:1.25;letter-spacing:-.015em}
+  .sec-head p{margin:0;color:var(--muted);font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+  .card{padding:22px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(30,41,59,.04)}
+  .card .icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:13px;background:linear-gradient(145deg,#ff7c59,#ed4d2e)}
+  .card.teal .icon{background:linear-gradient(145deg,#2ca8a0,#0d7b76)}
+  .card.violet .icon{background:linear-gradient(145deg,#a78bfa,#7c3aed)}
+  .card.slate .icon{background:linear-gradient(145deg,#64748b,#334155)}
+  .card h3{margin:0 0 6px;font-size:16px;font-weight:750}
+  .card p{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+  @media(max-width:800px){.split{grid-template-columns:1fr}.nav-links a.hide-sm{display:none}}
+  .panel{padding:26px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+  .panel h3{margin:0 0 14px;font-size:17px}
+  .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .steps li{counter-increment:s;position:relative;padding-left:38px;font-size:13.5px;color:#4e5f74}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(145deg,#ff7c59,#ed4d2e)}
+  .steps strong{color:var(--ink)}
+  pre{margin:14px 0 0;padding:14px;border-radius:12px;background:#122033;color:#d7e3f0;font:12px/1.65 "SFMono-Regular",Consolas,monospace;overflow-x:auto}
+  .table{width:100%;border-collapse:collapse;font-size:13px}
+  .table th,.table td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}
+  .table th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+  .table td:first-child{font-weight:700}
+  .note{margin-top:16px;padding:13px 15px;border-radius:12px;background:rgba(13,148,136,.075);border:1px solid rgba(13,148,136,.16);color:#365f5c;font-size:12.5px;line-height:1.65}
+  footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--soft);font-size:12.5px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .foot a:hover{color:var(--accent-deep)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">译</div>
+    <div class="brand">zy-translate<small>FAST PAGE TRANSLATION</small></div>
+    <nav class="nav-links">
+      <a href="#features">核心功能</a>
+      <a href="#engines">翻译引擎</a>
+      <a href="#install" class="hide-sm">安装使用</a>
+      <a class="btn btn-ghost" href="https://github.com/bubu-LZY/zy-translate" target="_blank" rel="noopener">GitHub 仓库</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><i></i> 油猴脚本 · v1.8.0 · MIT 开源</span>
+    <h1>读外文网页，<em>不必打断节奏</em></h1>
+    <p class="lead">按需双语网页与划词翻译：默认保留原文，在每段下方安静追加译文；免费翻译入口开箱即用，也能接入任意 OpenAI 兼容大模型，按学术、办公、娱乐等风格精准翻译。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/bubu-LZY/zy-translate/raw/main/zy-translate.user.js" target="_blank" rel="noopener">直接安装脚本 ↓</a>
+      <a class="btn btn-ghost" href="#features">了解功能</a>
+      <a class="btn btn-ghost" href="https://bubu-lzy.github.io/">← 软件介绍页</a>
+    </div>
+    <div class="chips">
+      <span class="chip">免 API Key 起步</span>
+      <span class="chip">5 档 AI 翻译风格</span>
+      <span class="chip">网址屏蔽列表</span>
+      <span class="chip">懒加载 + 预取</span>
+      <span class="chip">本机缓存</span>
+      <span class="chip">Alt+Shift+L 快捷键</span>
+    </div>
+
+    <figure class="shot">
+      <img src="assets/ui-panel.png" alt="zy-translate 前端界面：右下角悬浮译按钮、四标签设置面板与双语对照译文">
+      <figcaption>前端界面实景 · 右下角「译」按钮 + 四标签设置面板，正文以青绿色双语对照追加译文</figcaption>
+    </figure>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Core Features</div>
+      <h2>为「顺畅阅读」而设计的每个细节</h2>
+      <p>不改写网站，不强制自动翻译；翻译速度、显示方式与数据去向，全部由你决定。</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">双</div>
+        <h3>双语对照 / 替换原文</h3>
+        <p>默认在原文下方追加青绿色译文，方便逐句核对；也可切换为仅显示译文，切换显示方式无需重新请求。</p>
+      </div>
+      <div class="card teal">
+        <div class="icon">划</div>
+        <h3>划词即译</h3>
+        <p>选中任意一段文字即出现圆形「译」按钮，点击后在选中处下方展示译文卡片，单次最多 3000 字符。</p>
+      </div>
+      <div class="card violet">
+        <div class="icon">式</div>
+        <h3>五档 AI 翻译风格</h3>
+        <p>通用、学术、娱乐、办公、自定义。可叠加自定义规则，严格控制术语、语气与格式，且不改变目标语言。</p>
+      </div>
+      <div class="card slate">
+        <div class="icon">禁</div>
+        <h3>屏蔽网址列表</h3>
+        <p>支持域名、子域名、路径前缀与 * 通配符，可添加多条并一键屏蔽当前网站；自动翻译跳过，手动翻译仍可用。</p>
+      </div>
+      <div class="card slate">
+        <div class="icon">快</div>
+        <h3>懒加载 + 并发 + 缓存</h3>
+        <p>只翻译当前可见区域并预取下方区块，并发数 1–8 可调，最多 600 条本机缓存；AI 极速模式默认关闭模型思考。</p>
+      </div>
+      <div class="card teal">
+        <div class="icon">稳</div>
+        <h3>兼容复杂站点</h3>
+        <p>界面构建于 Shadow DOM 并兼容 Trusted Types，可在 YouTube 等严格站点运行；自动跳过代码、表单与隐藏元素。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="engines" style="background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,250,242,0))">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Translation Engines</div>
+      <h2>四种引擎，按需切换</h2>
+      <p>免费入口无需任何配置即可使用；需要更高风格控制时，再填入自己的大模型接口。</p>
+    </div>
+    <div class="panel">
+      <table class="table">
+        <thead><tr><th>引擎</th><th>特点</th><th>API Key</th></tr></thead>
+        <tbody>
+          <tr><td>微软翻译（Edge 免费）</td><td>默认引擎，自动识别源语言，支持自定义同协议接口地址</td><td>不需要</td></tr>
+          <tr><td>Google 翻译</td><td>公开网页免费入口，适合可正常访问该服务的网络</td><td>不需要</td></tr>
+          <tr><td>MyMemory</td><td>免费翻译记忆，匿名约 5000 字符/天，填邮箱提至 50000 字符/天</td><td>不需要</td></tr>
+          <tr><td>AI 大模型</td><td>任意 OpenAI 兼容 Chat Completions，支持五档风格、自定义规则与额外参数</td><td>视接口而定</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><strong>隐私说明：</strong>API Key、联系邮箱与译文缓存仅保存在浏览器本机；源码不含任何硬编码密钥或私人路径。使用免费引擎时页面文字会发送给所选服务，使用 AI 引擎时文字会直接发送给你填写的接口。</div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Get Started</div>
+      <h2>三步开始使用</h2>
+      <p>单文件脚本，无构建、无外部依赖；快捷键 <code>Alt+Shift+L</code> 可随时翻译 / 还原当前页面。</p>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3>安装步骤</h3>
+        <ol class="steps">
+          <li>在浏览器中安装 <strong>Tampermonkey</strong> 或 Violentmonkey 油猴脚本管理器。</li>
+          <li>点击<a href="https://github.com/bubu-LZY/zy-translate/raw/main/zy-translate.user.js" target="_blank" rel="noopener"><strong>安装 zy-translate.user.js</strong></a>，或在管理器中新建脚本并粘贴仓库源码保存。</li>
+          <li>打开外文网页，点击右下角<strong>「译」</strong>按钮选择引擎与目标语言，再点<strong>「翻译此页」</strong>或按 <strong>Alt+Shift+L</strong>。</li>
+        </ol>
+        <div class="note">可选：勾选「访问网页时自动翻译」，并在「屏蔽网址」中排除不希望自动翻译的站点。</div>
+      </div>
+      <div class="panel">
+        <h3>屏蔽规则示例</h3>
+        <p style="color:var(--muted);font-size:13px;margin:0">每行一条，命中后自动翻译会跳过，手动翻译不受影响：</p>
+        <pre>example.com
+*.example.org
+example.net/docs
+https://example.com/page
+*://*.example.com/*
+# 以 # 开头的行会被忽略</pre>
+        <div class="note" style="background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2);color:#7c5310">支持「测试连接」与实时翻译进度条；遇到 429 限流可调低并发或切换服务。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 zy-translate contributors · MIT License</span>
+    <span>·</span>
+    <a href="https://github.com/bubu-LZY/zy-translate">源码仓库</a>
+    <span>·</span>
+    <a href="https://github.com/bubu-LZY/zy-translate/blob/main/README.md">使用文档</a>
+    <span>·</span>
+    <a href="https://bubu-lzy.github.io/">返回软件介绍页</a>
+  </div>
+</footer>
+</body>
+</html>
