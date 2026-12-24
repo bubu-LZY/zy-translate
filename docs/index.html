@@ -45,6 +45,14 @@
   .sec-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep)}
   h2{margin:8px 0 10px;font-size:clamp(24px,3.2vw,34px);line-height:1.25;letter-spacing:-.015em}
   .sec-head p{margin:0;color:var(--muted);font-size:15px}
+  .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .gallery figure{margin:0;border-radius:18px;padding:8px;background:linear-gradient(180deg,#ffffff,#fff7ec);border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 36px rgba(30,41,59,.10),0 2px 8px rgba(30,41,59,.05);transition:transform .18s,box-shadow .18s}
+  .gallery figure:hover{transform:translateY(-3px);box-shadow:0 22px 46px rgba(30,41,59,.15)}
+  .gallery img{display:block;width:100%;height:auto;border-radius:12px}
+  .gallery figcaption{padding:11px 8px 4px;font-size:12.5px;color:#5c6d82;line-height:1.55}
+  .gallery figcaption strong{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+  .gallery figure.wide{grid-column:1 / -1}
+  @media(max-width:820px){.gallery{grid-template-columns:1fr}}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
   .card{padding:22px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(30,41,59,.04)}
   .card .icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:13px;background:linear-gradient(145deg,#ff7c59,#ed4d2e)}
@@ -78,6 +86,7 @@
     <div class="logo">译</div>
     <div class="brand">zy-translate<small>FAST PAGE TRANSLATION</small></div>
     <nav class="nav-links">
+      <a href="#gallery">界面预览</a>
       <a href="#features">核心功能</a>
       <a href="#engines">翻译引擎</a>
       <a href="#install" class="hide-sm">安装使用</a>
@@ -111,6 +120,38 @@
     </figure>
   </div>
 </div>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Screenshots</div>
+      <h2>主界面与功能截图</h2>
+      <p>全部截图由脚本真实的界面样式与模板渲染，展示 AI 引擎、五档翻译模式、屏蔽网址、划词翻译与暗色页面下的实际效果。</p>
+    </div>
+    <div class="gallery">
+      <figure class="wide">
+        <img src="assets/ui-ai.png" alt="zy-translate AI 大模型配置界面" loading="lazy">
+        <figcaption><strong>AI 大模型 · 自定义接口</strong>填写任意 OpenAI 兼容 Base URL、API Key 与模型 ID，支持额外请求参数与极速模式。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/ui-modes.png" alt="zy-translate 五档翻译模式界面" loading="lazy">
+        <figcaption><strong>翻译模式 · 五档风格</strong>通用 / 学术 / 娱乐 / 办公 / 自定义，可叠加自定义规则，改规则后一键应用并重译。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/ui-blocklist.png" alt="zy-translate 屏蔽网址列表界面" loading="lazy">
+        <figcaption><strong>屏蔽网址 · 排除自动翻译</strong>每行一条规则，支持域名、子域名、路径前缀与 * 通配符；命中后自动翻译跳过，手动翻译仍可用。</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/ui-selection.png" alt="zy-translate 划词翻译界面" loading="lazy">
+        <figcaption><strong>划词即译</strong>选中任意文字出现圆形「译」按钮，点击后在原处下方以虚线卡片展示译文。</figcaption>
+      </figure>
+      <figure class="wide">
+        <img src="assets/ui-dark.png" alt="zy-translate 在暗色网页中的双语对照效果" loading="lazy">
+        <figcaption><strong>暗色页面适配</strong>自动跟随系统深浅色，暗色网页中以青绿色译文呈现，阅读不刺眼。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
 
 <section id="features">
   <div class="wrap">
